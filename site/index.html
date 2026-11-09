@@ -42,8 +42,8 @@
     </div>
     <div class="link-row">
       <span class="btn coming-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</span>
-      <span class="btn coming-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</span>
-      <span class="btn coming-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Models</span>
+      <a class="btn" href="https://github.com/neuroinfolab/LFPformer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Code</a>
+      <a class="btn" href="https://huggingface.co/collections/Shubhronyu/lfpformer-large-models-6af10ace16553acb982539dd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Hugging Face</a>
       <a class="btn" href="#explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>3D explorer</a>
       <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg>BibTeX</a>
     </div>
@@ -260,6 +260,22 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ═════════════ PRETRAINED MODELS ═════════════ -->
+<section class="section soft-section" id="models">
+  <div class="page-container center">
+    <h2 class="title-2">Pretrained models</h2>
+    <p>Four public Large encoders, each trained for 35,000 steps. Extract 1,024-dimensional embeddings from 3-second LFP windows.</p>
+    <div class="link-row">
+        <a class="btn" href="https://huggingface.co/Shubhronyu/LFPformer-large-MaskPred-35k">MaskPred</a>
+        <a class="btn" href="https://huggingface.co/Shubhronyu/LFPformer-large-ChanDistc-35k">ChanDistc</a>
+        <a class="btn" href="https://huggingface.co/Shubhronyu/LFPformer-large-ManipDistc-35k">ManipDistc</a>
+        <a class="btn" href="https://huggingface.co/Shubhronyu/LFPformer-large-CCFDistc-35k">CCFDistc</a>
+    </div>
+    <p><a href="https://github.com/neuroinfolab/LFPformer/blob/main/docs/huggingface.md">Get started: load a model and extract embeddings</a></p>
+    <p>CCFDistc uses atlas supervision during pretraining. Localization requires a separately trained readout.</p>
   </div>
 </section>
 
