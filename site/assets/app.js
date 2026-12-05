@@ -1,4 +1,4 @@
-// LFPformer project page: 3D explorer + full-recording probe gallery + figure sections.
+// LFPformer project page: 3D explorer + probe gallery (first 10 min of each test recording) + figure sections.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -294,7 +294,7 @@ async function updateViewer() {
 }
 function updateOverlay() {
   const m = M(S.method), d = S.data;
-  let html = `<div class="big">${m.label}</div>${fmt(m.kabsch_mean)} ± ${fmt(m.kabsch_sd)} µm · ${m.n_probes} probes`;
+  let html = `<div class="big">${m.label}</div>${fmt(m.kabsch_mean)} ± ${fmt(m.kabsch_sd)} µm · ${m.n_probes} probes · explorer mean, first 10 min`;
   if (S.sel != null && S.pinned) {
     const p = d.probes[S.sel];
     html += `<br><b>${p.k}</b>: ${fmt(rm(S.method, S.sel))} µm`;
@@ -448,20 +448,20 @@ async function updateDetail() {
   $('#to3d').onclick = () => { S.scope = 'one'; emit(); focusProbe(i, true); };
 }
 function updateSummary() {
-  $('#summary-strip').innerHTML = S.data.methods.map(m => `<span class="sum-pill"${m.key === S.method ? ' style="border-color:rgba(91,124,255,.55)"' : ''}>
+  $('#summary-strip').innerHTML = '<span class="chip-group-label">Explorer means, first 10 min</span>' + S.data.methods.map(m => `<span class="sum-pill"${m.key === S.method ? ' style="border-color:rgba(91,124,255,.55)"' : ''}>
     <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${m.color};margin-right:.35rem"></i>${m.label}
     <b>${fmt(m.kabsch_mean)} ± ${fmt(m.kabsch_sd)}</b> µm · n=${m.n_probes}</span>`).join('');
 }
 
 // ───────────────────────── static sections ─────────────────────────
 const FLOW = [
-  { id: 'supp11', label: 'Readouts', kicker: 'Readouts', title: 'Frozen encoder, linear or transformer readout',
+  { id: 'fig15', label: 'Readouts', kicker: 'Readouts', title: 'Frozen encoder, linear or transformer readout',
     desc: 'Chunk predictions are pooled per channel, then the probe geometry is fitted (Kabsch).' },
   { id: 'fig5', label: 'Pretraining', kicker: 'Pretraining', title: 'Coordinates emerge during pretraining',
     desc: 'Linear readouts at 0, 5k and 115k pretraining steps.' },
-  { id: 'fig6', label: 'Scaling', kicker: 'Scaling', title: 'Data, decoder size and compute',
+  { id: 'fig4', label: 'Scaling', kicker: 'Scaling', title: 'Data, decoder size and compute',
     desc: 'Base and large encoders, four objectives.' },
-  { id: 'supp_datasets', label: 'Datasets', kicker: 'Data', title: 'Four recording datasets',
+  { id: 'fig7', label: 'Datasets', kicker: 'Data', title: 'Four recording datasets',
     desc: 'IBL, Allen, NeuroNexus and macaque.' },
 ];
 function initFlow() {
@@ -482,16 +482,16 @@ function perfBars(id, rows, max, digits = 0) {
 }
 function initPerf() {
   perfBars('#perf-lfp', [['LFPformer (TF)', 1011.93], ['AnyNet', 1483.82, 'alt'], ['ViT', 1576.47, 'alt2'], ['kNN (PSD)', 1766.87, 'alt2']], 2100);
-  perfBars('#perf-manip', [['LFPformer (lin.) + manip.', 709.55], ['Manip. alone', 790.36, 'alt'], ['LFPformer (TF) + manip.', 996.95, 'alt2']], 2100);
+  perfBars('#perf-manip', [['LFPformer (lin.) + manip.', 709.55], ['Manip. alone', 790.36, 'alt'], ['LFPformer (TF) + manip.', 951.16, 'alt2']], 2100);
   perfBars('#perf-ibl', [['LFPformer', 0.0808], ['AnyNet', 0.0353, 'alt'], ['ViT', 0.0224, 'alt2']], 0.1, 3);
   perfBars('#perf-nn', [['LFPformer', 0.634], ['AnyNet', 0.550, 'alt'], ['ViT', 0.527, 'alt2']], 0.8, 2);
 }
 async function initFigures() {
   const figs = await fetch('data/figures.json').then(r => r.json());
   const el = $('#fig-chips');
-  const short = { fig3: 'Fig. 3', fig4: 'Fig. 4', fig5: 'Fig. 5', fig6: 'Fig. 6', supp_datasets: 'Supp. datasets', supp7a: 'Supp. 7a', supp7b: 'Supp. 7b', supp11: 'Supp. 11' };
-  el.innerHTML = `<div class="chip-group"><span class="chip-group-label">Main</span>${figs.filter(f => f.id.startsWith('fig')).map(f => `<button class="chip" data-id="${f.id}">${short[f.id]}</button>`).join('')}</div>
-    <div class="chip-group"><span class="chip-group-label">Supplementary</span>${figs.filter(f => f.id.startsWith('supp')).map(f => `<button class="chip" data-id="${f.id}">${short[f.id]}</button>`).join('')}</div>`;
+  const short = f => 'Fig. ' + f.id.slice(3);
+  el.innerHTML = `<div class="chip-group"><span class="chip-group-label">Main</span>${figs.filter(f => f.group === 'Main').map(f => `<button class="chip" data-id="${f.id}">${short(f)}</button>`).join('')}</div>
+    <div class="chip-group"><span class="chip-group-label">Supplementary</span>${figs.filter(f => f.group === 'Supplementary').map(f => `<button class="chip" data-id="${f.id}">${short(f)}</button>`).join('')}</div>`;
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const show = id => {
     const f = figs.find(x => x.id === id);
@@ -501,9 +501,10 @@ async function initFigures() {
     el.querySelectorAll('.chip').forEach(b => b.classList.toggle('is-active', b.dataset.id === id));
   };
   el.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) show(b.dataset.id); });
-  show('fig3');
+  show('fig2');
 }
 function initBib() {
+  if (!$('#copy-bib')) return;
   $('#copy-bib').onclick = async () => { try { await navigator.clipboard.writeText($('#bib').textContent); $('#copy-bib').textContent = 'Copied'; setTimeout(() => $('#copy-bib').textContent = 'Copy', 1500); } catch (e) { } };
 }
 

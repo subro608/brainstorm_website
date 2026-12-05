@@ -104,7 +104,7 @@ def main():
     meta = dict(
         sessions=per, palette=palette, rows=192, row_pitch_um=15.0,
         model="Wav2Vec2 large, MaskPred + ManipDistc, step 30k; zero-shot; 8-seed MLP readout + per-chunk rigid NP2.0 fit",
-        source=ROOT, region_lookup="viz_session_inference_timechunk.relabel_xyz (same as the paper figure)")
+        region_lookup="viz_session_inference_timechunk.relabel_xyz (same as the paper figure)")
     json.dump(meta, open(f"{OUT}/sessions.json", "w"), separators=(",", ":"))
     print("palette", len(palette), "regions")
 

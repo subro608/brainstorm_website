@@ -55,3 +55,26 @@ lookup (identical colouring), blocks + tracking from the collaborator's MergePoi
 (`/scratch/mc10168/mishi/5DAYS`, same clock as the .lfp; x/y = pixel x convFact in cm, because session 1 stores position.x/y in m).
 Front end: `site/assets/chronic.js`, two players with separate clocks (user 11-05): FULL = 3D probe + trail, regions along the probe, whole-session predictions-vs-time with blocks (10/60/300x); MAZE = mouse x-y, regions along the probe, maze-only predictions-vs-time + position-on-track trace (1/10/60x). Older single-clock version:
 1x/10x/60x/300x). Sessions are labelled by date only (no TES study names on the page).
+
+## Vercel Web Analytics (2026-11-10)
+
+Enabled for the existing `brainstorm-lfp2vec-core` project. `site/index.html` loads
+`/_vercel/insights/script.js` with the standard `window.va` queue. This is a static
+HTML site, so it does not need a Next.js component or a build dependency. Keep
+the script when rebuilding or redeploying. Statistics are collected from this
+deployment onward, not retroactively.
+
+## 2026-12-05: content fixes, deployed to production
+After a check against the camera-ready PDF (Amazon Science), the result files and IBL:
+- **Results panel:** LFPformer (TF) + manip. 997 → 951 µm (camera-ready Fig 2c). The variant behind each region-decoding bar now sits in the subheading (IBL: ManipDistc, frozen; NeuroNexus: ChanDistc, fine-tuned).
+- **Figures:** all replaced by camera-ready versions with camera-ready numbering (Fig 2, 3, 4, 5, 7, 9, 11, 15) and short camera-ready captions. Sources are in `build/cr_figures/` (README there); the builder is `build/make_static.py` (`--figures-only`).
+- **Scale and test-set wording:**
+  - "257M LFP chunks" → "58.88M chunks seen" (cumulative exposure of the largest run, paper p6).
+  - "Test set 8.88M" → "500K test chunks · 119 probes · 34 held-out mice".
+- **Explorer and gallery:** "full recordings" → "first 10 minutes of each recording". The explorer means are labelled as such. The tile error is the decoder-seed mean; the drawn Kabsch track is seed 1.
+- **Chronic player:** "surface/tip" → "ch 382/ch 0", with a note that rows follow channel order because the 4-shank probe is fitted as one shank (as in paper Fig 17).
+- **Housekeeping:**
+  - Two dead data links replaced.
+  - Internal `/scratch` paths removed from `data/figures.json` and `data/chronic/sessions.json`, and from the build scripts that wrote them.
+  - Site files that were hard-linked to the 11-12 preservation snapshot now have their own copies, so a rebuild can no longer write into the snapshot.
+- **GitHub:** branch `lfpformer-nyu` of subro608/brainstorm_website updated the same day to match this folder (site/, README, build scripts, `build/cr_figures/`). The preservation copy is unchanged.

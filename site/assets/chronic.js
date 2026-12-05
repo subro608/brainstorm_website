@@ -28,7 +28,7 @@ async function loadSession(i) {
   const [lab, probe, track] = await Promise.all(['labels', 'probe', 'track'].map(k =>
     fetch(`data/chronic/${i}_${k}.bin`).then(r => r.arrayBuffer())));
   const d = { s, labels: new Uint8Array(lab), probe: new Int16Array(probe), track: new Float32Array(track) };
-  // whole-session region image: one pixel column per 3-s chunk, rows surface -> tip
+  // whole-session region image: one pixel column per 3-s chunk; rows = channel order on a single-shank template (ch 382 at top, ch 0 at bottom)
   const n = s.n_chunks, cv = document.createElement('canvas'); cv.width = n; cv.height = ROWS;
   const g = cv.getContext('2d'), img = g.createImageData(n, ROWS), rgb = G.meta.palette.map(p => hex(p.color)), out = hex('#E9ECF2');
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < n; c++) {
@@ -49,7 +49,7 @@ function canvas2d(cv) {
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); return [g, W, H];
 }
 
-// regions along the probe (surface at top, tip at bottom)
+// predicted regions by channel (template order: ch 382 at top, ch 0 at bottom; the 4-shank probe is fitted as one shank)
 function drawRegions(el, d, c) {
   const n = d.s.n_chunks, runs = [];
   for (let r = 0; r < ROWS; r++) { const k = d.labels[r * n + c]; if (runs.length && runs[runs.length - 1].k === k) runs[runs.length - 1].len++; else runs.push({ k, len: 1 }); }
@@ -136,7 +136,7 @@ function drawTimeline(cv, d, a, b, t, withBlocks, withTrack) {
   const c0 = a / CHUNK, c1 = b / CHUNK;
   g.imageSmoothingEnabled = false; g.drawImage(d.tl, c0, 0, c1 - c0, ROWS, 0, top, W, mapH);
   g.fillStyle = '#7a879c'; g.font = `10px ${FONT}`;
-  g.save(); g.translate(0, 0); g.fillText('surface', 3, top + 10); g.fillText('tip', 3, top + mapH - 3); g.restore();
+  g.save(); g.translate(0, 0); g.fillText('ch 382', 3, top + 10); g.fillText('ch 0', 3, top + mapH - 3); g.restore();
   if (withTrack) {
     // mouse position along the track over time
     const y0 = top + mapH + 6, tr = d.track, n = tr.length / 3, [bx0, bx1] = d.box, Y = x => y0 + trackH - (x - bx0) / (bx1 - bx0) * trackH;
